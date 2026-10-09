@@ -1,7 +1,7 @@
 services:
   xmpp:
     build: .
-    image: supernets-xmpp:0.12
+    image: supernets-xmpp:13
     container_name: xmpp
     restart: unless-stopped
     # host networking => Prosody sees REAL client IPs (no docker bridge NAT),

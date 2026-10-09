@@ -1,6 +1,6 @@
 # Prosody
 
-SuperNETs XMPP server. Prosody 0.12 from Debian bookworm, running in Docker with host networking so `mod_limits` sees real client IPs.
+SuperNETs XMPP server. Prosody 13 from Debian trixie-backports, running in Docker with host networking so `mod_limits` sees real client IPs.
 
 | Host                        | Purpose                                                |
 | --------------------------- | ------------------------------------------------------ |
@@ -13,13 +13,15 @@ SuperNETs XMPP server. Prosody 0.12 from Debian bookworm, running in Docker with
 
 | Path                  | Description                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------- |
-| `Dockerfile`          | Debian bookworm with `prosody`, `prosody-modules` and `lua-unbound`                   |
+| `Dockerfile`          | Debian trixie with `prosody` 13 (backports), `prosody-modules` and `lua-unbound`     |
 | `docker-compose.yml`  | Mounts `./etc` to `/etc/prosody` and `./data` to `/var/lib/prosody`                   |
 | `entrypoint.sh`       | Fixes ownership of data and certs, runs Prosody in the foreground                     |
 | `etc/prosody.cfg.lua` | Prosody config                                                                        |
+| `etc/plugins/`        | Custom modules: `mod_superbowl` bookmarks superbowl@muc.supernets.org for new accounts |
+| `etc/turn.cfg.lua`    | TURN/STUN for calls (hardchats coturn login), included by the config; not tracked     |
 | `certbot-deploy.sh`   | certbot deploy hook, copies renewed certs into `etc/certs` and restarts the container |
 
-`data/` and `etc/certs/` are not tracked.
+`data/`, `etc/certs/` and `etc/turn.cfg.lua` are not tracked.
 
 ## Deploy
 

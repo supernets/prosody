@@ -10,8 +10,26 @@ log = {
 
 admins = { "acidvegas@xmpp.supernets.org" }
 
+s2s_require_encryption = true
+
+plugin_paths = { "/etc/prosody/plugins" }
+modules_enabled = { "admin_shell"; "server_contact_info" } -- prosodyctl shell (local socket only), contact addresses (XEP-0157)
+
+-- mod_register_limits (auto-loaded by registration in 13): 1 new account per IP per hour
+registration_throttle_max    = 1
+registration_throttle_period = 3600
+
+-- TURN/STUN for voice/video calls (XEP-0215): the hardchats coturn. Credentials live in etc/turn.cfg.lua (not in git)
+Include "turn.cfg.lua"
+
+contact_info = {
+	abuse   = { "mailto:admin@supernets.org" };
+	admin   = { "mailto:admin@supernets.org" };
+	support = { "https://supernets.org", "ircs://irc.supernets.org:6697/superbowl", "xmpp:superbowl@muc.supernets.org?join" };
+}
+
 limits = {
-	c2s   = { rate = "3kb/s";  burst = "2s"; };
+	c2s   = { rate = "10kb/s"; burst = "2s"; };
 	s2sin = { rate = "10kb/s"; burst = "5s"; };
 }
 
@@ -20,36 +38,43 @@ limits = {
 -- ===================================================================
 VirtualHost "xmpp.supernets.org"
 	modules_enabled = {
+		"account_activity"; -- Last login/logout per account
 		"admin_adhoc";
 		"announce";
 		"blocklist";
+		"bookmarks";
 		"carbons";
 		"cloud_notify";
-		"csi_simple";
+		"cloud_notify_extensions"; -- iOS (Monal) push: encrypted, lock screen previews, priority; only for clients that ask for it
+		"csi_battery_saver"; -- Holds non-urgent traffic while a CSI-capable client is backgrounded
 		--"dialback";
 		"disco";
+		"external_services"; -- Hands clients the TURN/STUN servers from turn.cfg.lua
 		"limits";
 		"mam";
 		"offline";
 		"pep";
 		"ping";
-		"posix";
 		"private";
 		"register";
 		--"register_limits",
 		"roster";
+		"sasl2"; -- SASL2 + Bind2 + FAST + SM: one-round-trip logins and instant resume for clients that support it
+		"sasl2_bind2";
+		"sasl2_fast";
+		"sasl2_sm";
 		"saslauth";
 		"smacks";
 		"tls";
-		"vcard";
+		"vcard_legacy"; -- Replaces mod_vcard, also serves avatars over PEP
 		"user_account_management";
 		"watchregistrations";
+		"superbowl"; -- etc/plugins: bookmark superbowl for new accounts
 	}
 
 	allow_registration = true
 	authentication = "internal_hashed"
 	c2s_require_encryption = true
-	s2s_require_encryption = true
 
 	disco_items = {
 		{ "muc.supernets.org", "MUC Rooms" },
@@ -67,34 +92,41 @@ VirtualHost "xmpp.supernets.org"
 -- ===================================================================
 VirtualHost "supernets.org"
 	modules_enabled = {
+		"account_activity"; -- Last login/logout per account
 		"admin_adhoc";
 		"announce";
 		"blocklist";
+		"bookmarks";
 		"carbons";
 		"cloud_notify";
-		"csi_simple";
+		"cloud_notify_extensions"; -- iOS (Monal) push: encrypted, lock screen previews, priority; only for clients that ask for it
+		"csi_battery_saver"; -- Holds non-urgent traffic while a CSI-capable client is backgrounded
 		"disco";
+		"external_services"; -- Hands clients the TURN/STUN servers from turn.cfg.lua
 		"limits";
 		"mam";
 		"offline";
 		"pep";
 		"ping";
-		"posix";
 		"private";
 		"register";
 		"roster";
+		"sasl2"; -- SASL2 + Bind2 + FAST + SM: one-round-trip logins and instant resume for clients that support it
+		"sasl2_bind2";
+		"sasl2_fast";
+		"sasl2_sm";
 		"saslauth";
 		"smacks";
 		"tls";
-		"vcard";
+		"vcard_legacy"; -- Replaces mod_vcard, also serves avatars over PEP
 		"user_account_management";
 		"watchregistrations";
+		"superbowl"; -- etc/plugins: bookmark superbowl for new accounts
 	}
 
 	allow_registration = true
 	authentication = "internal_hashed"
 	c2s_require_encryption = true
-	s2s_require_encryption = true
 
 	disco_items = {
 		{ "muc.supernets.org", "MUC Rooms" },
@@ -108,6 +140,7 @@ VirtualHost "supernets.org"
 
 Component "muc.supernets.org" "muc"
 	name = "SuperNETs XMPP Chatrooms"
+	muc_log_all_rooms = true -- Every room keeps scrollback (muc_mam, expires with the 1 week default)
 	modules_enabled = {
 		"s2s";
 		"dialback";
