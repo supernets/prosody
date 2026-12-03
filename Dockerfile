@@ -8,10 +8,8 @@ RUN echo 'deb http://deb.debian.org/debian trixie-backports main' > /etc/apt/sou
       prosody-modules lua-sec lua-expat lua-socket lua-filesystem lua-unbound ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
 # c2s, s2s, http_file_share (all >1024, runs unprivileged)
 EXPOSE 5222 5269 5281
 
-ENTRYPOINT ["/entrypoint.sh"]
+USER prosody
+ENTRYPOINT ["prosody", "-F", "--config", "/etc/prosody/prosody.cfg.lua"]
