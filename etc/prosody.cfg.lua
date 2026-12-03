@@ -19,7 +19,7 @@ modules_enabled = { "admin_shell"; "server_contact_info" } -- prosodyctl shell (
 registration_throttle_max    = 1
 registration_throttle_period = 3600
 
--- TURN/STUN for voice/video calls (XEP-0215): the hardchats coturn. Credentials live in etc/turn.cfg.lua (not in git)
+-- TURN/STUN for voice/video calls (XEP-0215): the coturn service in docker-compose.yml. turn_external_* settings and the shared secret live in etc/turn.cfg.lua (not in git)
 Include "turn.cfg.lua"
 
 contact_info = {
@@ -49,7 +49,7 @@ VirtualHost "xmpp.supernets.org"
 		"csi_battery_saver"; -- Holds non-urgent traffic while a CSI-capable client is backgrounded
 		--"dialback";
 		"disco";
-		"external_services"; -- Hands clients the TURN/STUN servers from turn.cfg.lua
+		"turn_external"; -- Hands clients STUN and short-lived TURN logins for coturn (settings in turn.cfg.lua)
 		"limits";
 		"mam";
 		"offline";
@@ -102,7 +102,7 @@ VirtualHost "supernets.org"
 		"cloud_notify_extensions"; -- iOS (Monal) push: encrypted, lock screen previews, priority; only for clients that ask for it
 		"csi_battery_saver"; -- Holds non-urgent traffic while a CSI-capable client is backgrounded
 		"disco";
-		"external_services"; -- Hands clients the TURN/STUN servers from turn.cfg.lua
+		"turn_external"; -- Hands clients STUN and short-lived TURN logins for coturn (settings in turn.cfg.lua)
 		"limits";
 		"mam";
 		"offline";

@@ -17,10 +17,11 @@ SuperNETs XMPP server. Prosody 13 from Debian trixie-backports, running in Docke
 | `docker-compose.yml`  | Mounts `./etc` to `/etc/prosody` and `./data` to `/var/lib/prosody`                   |
 | `etc/prosody.cfg.lua` | Prosody config                                                                        |
 | `etc/plugins/`        | Custom modules: `mod_superbowl` bookmarks superbowl@muc.supernets.org for new accounts |
-| `etc/turn.cfg.lua`    | TURN/STUN for calls (hardchats coturn login), included by the config; not tracked     |
+| `etc/turn.cfg.lua`    | `turn_external_*` settings and the TURN shared secret, included by the config; not tracked |
+| `coturn/secret.conf`  | `static-auth-secret=` for the coturn service *(same secret, owned by 65534, mode 400)*; not tracked |
 | `certbot-deploy.sh`   | certbot deploy hook, copies renewed certs into `etc/certs` *(owned by uid 997)* and restarts the container |
 
-`data/`, `etc/certs/` and `etc/turn.cfg.lua` are not tracked.
+`data/`, `etc/certs/`, `etc/turn.cfg.lua` and `coturn/secret.conf` are not tracked.
 
 ## Deploy
 
@@ -31,7 +32,9 @@ Prosody runs as the image's `prosody` user *(uid 997)* with all capabilities dro
 docker compose up -d --build
 ```
 
-Ports 5222 *(c2s)*, 5269 *(s2s)* and 5281 *(file share over HTTPS)* must be open.
+Ports 5222 *(c2s)*, 5269 *(s2s)*, 5281 *(file share over HTTPS)*, 3478 tcp/udp *(STUN/TURN)* and 61000-65535 udp *(TURN relay)* must be open.
+
+coturn uses the TURN REST shared secret, so prosody gives each client a short-lived login and the secret never leaves the server. It refuses to relay to loopback, private, link-local, CGNAT/tailnet and docker bridge addresses.
 
 ## Certificates
 

@@ -1,3 +1,4 @@
 data/
 etc/certs/
 etc/turn.cfg.lua
+coturn/secret.conf

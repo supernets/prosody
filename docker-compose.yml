@@ -19,3 +19,50 @@ services:
     volumes:
       - ./etc:/etc/prosody:ro
       - ./data:/var/lib/prosody
+
+  # TURN/STUN for XMPP calls. prosody's mod_turn_external hands clients short-lived logins made from the shared secret in coturn/secret.conf
+  coturn:
+    image: coturn/coturn:4.19.2
+    container_name: coturn
+    restart: unless-stopped
+    network_mode: host
+    user: "65534:65534"
+    read_only: true
+    # /usr/bin/turnserver carries a cap_net_bind_service file capability; the kernel refuses to exec it unless that
+    # capability is in the bounding set and no-new-privileges is off
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    tmpfs:
+      - /var/lib/coturn:uid=65534,gid=65534
+      - /tmp
+    mem_limit: 256m
+    pids_limit: 128
+    volumes:
+      - ./coturn/secret.conf:/etc/coturn/secret.conf:ro
+    command:
+      - -c
+      - /etc/coturn/secret.conf
+      - --listening-ip=69.30.206.130
+      - --listening-port=3478
+      - --relay-ip=69.30.206.130
+      - --external-ip=69.30.206.130
+      - --min-port=61000
+      - --max-port=65535
+      - --fingerprint
+      - --use-auth-secret
+      - --realm=xmpp.supernets.org
+      - --no-tls
+      - --pidfile=/tmp/turnserver.pid
+      - --no-multicast-peers
+      # Never relay into the host, docker bridges, the tailnet or other private space
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=::1
+      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --log-file=stdout
